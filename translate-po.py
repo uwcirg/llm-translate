@@ -19,7 +19,7 @@ def build_messages(
     entry: polib.POEntry,
 ):
     """
-    Build OpenAI-compatible chat messages.
+    Build OpenAI-compatible Responses API input.
     """
 
     entry_payload = {
@@ -58,10 +58,10 @@ def build_messages(
 
 def call_vllm_api(base_url, api_key, model, messages, timeout=120):
     """
-    Call a vLLM server exposing the OpenAI-compatible API.
+    Call a vLLM server exposing the OpenAI-compatible Responses API.
     """
 
-    url = base_url.rstrip("/") + "/v1/chat/completions"
+    url = base_url.rstrip("/") + "/v1/responses"
 
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -70,10 +70,12 @@ def call_vllm_api(base_url, api_key, model, messages, timeout=120):
 
     payload = {
         "model": model,
-        "messages": messages,
+        "input": messages,
         "temperature": 0.2,
-        "response_format": {
-            "type": "json_object"
+        "text": {
+            "format": {
+                "type": "json_object"
+            }
         },
     }
 
@@ -88,7 +90,7 @@ def call_vllm_api(base_url, api_key, model, messages, timeout=120):
 
     data = response.json()
 
-    content = data["choices"][0]["message"]["content"]
+    content = data["output"][0]["content"][0]["text"]
 
     return json.loads(content)
 
@@ -251,7 +253,7 @@ def process_po_file(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Translate untranslated PO entries using a vLLM OpenAI-compatible API."
+        description="Translate untranslated PO entries using a vLLM OpenAI-compatible Responses API."
     )
 
     parser.add_argument(
@@ -293,7 +295,7 @@ def main():
     parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
-        help="Model name exposed by the vLLM server",
+        help="Model name exposed by vLLM",
     )
 
     parser.add_argument(
