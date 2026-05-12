@@ -195,12 +195,6 @@ def process_po_file(
     for index, entry in enumerate(untranslated_entries, start=1):
         progress = f"[{index}/{total_to_translate}]"
 
-        logging.info(
-            "%s Translating: %s",
-            progress,
-            entry.msgid.replace("\n", "\\n")[:80],
-        )
-
         try:
             messages = build_messages(
                 system_prompt=system_prompt,
@@ -220,10 +214,9 @@ def process_po_file(
             translated_count += 1
 
             logging.info(
-                "%s Translation complete",
-                progress,
+                "Translation complete: %s",
+                entry.msgid.replace("\n", "\\n")[:80],
             )
-
             if delay > 0:
                 time.sleep(delay)
 
